@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
 import type { User } from "@supabase/supabase-js"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { createTrip, getTrips, joinTrip, type Trip } from "@/lib/backend-api"
 import { createClient } from "@/lib/supabase"
@@ -300,31 +301,34 @@ export default function DashboardPage() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {trips.map((trip) => (
-              <article
+              <Link
                 key={trip.id}
-                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                href={`/trips/${trip.id}`}
+                className="block rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-slate-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-900"
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <h3 className="text-lg font-semibold text-slate-900">{trip.name}</h3>
-                    <p className="mt-1 text-sm text-slate-600">
-                      {trip.destination || "Destinație nespecificată"}
+                <article>
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <h3 className="text-lg font-semibold text-slate-900">{trip.name}</h3>
+                      <p className="mt-1 text-sm text-slate-600">
+                        {trip.destination || "Destinație nespecificată"}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                      {trip.memberCount} {trip.memberCount === 1 ? "membru" : "membri"}
+                    </span>
+                  </div>
+                  <p className="mt-4 text-sm text-slate-500">{formatTripDates(trip)}</p>
+                  <div className="mt-5 border-t border-slate-100 pt-4">
+                    <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                      Cod de invitație
+                    </p>
+                    <p className="mt-1 font-mono text-lg font-semibold tracking-wider text-slate-900">
+                      {trip.inviteCode}
                     </p>
                   </div>
-                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-                    {trip.memberCount} {trip.memberCount === 1 ? "membru" : "membri"}
-                  </span>
-                </div>
-                <p className="mt-4 text-sm text-slate-500">{formatTripDates(trip)}</p>
-                <div className="mt-5 border-t border-slate-100 pt-4">
-                  <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                    Cod de invitație
-                  </p>
-                  <p className="mt-1 font-mono text-lg font-semibold tracking-wider text-slate-900">
-                    {trip.inviteCode}
-                  </p>
-                </div>
-              </article>
+                </article>
+              </Link>
             ))}
           </div>
         )}

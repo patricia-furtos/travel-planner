@@ -1,6 +1,7 @@
 package com.travelplanner.backend.repository;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import com.travelplanner.backend.model.TripMember;
@@ -22,6 +23,17 @@ public interface TripMemberRepository extends JpaRepository<TripMember, UUID> {
             @Param("tripId") UUID tripId,
             @Param("userId") UUID userId,
             @Param("joinedAt") LocalDateTime joinedAt);
+
+    boolean existsByTrip_IdAndUser_Id(UUID tripId, UUID userId);
+
+    @Query("""
+            select membership
+            from TripMember membership
+            join fetch membership.user
+            where membership.trip.id = :tripId
+            order by membership.joinedAt asc
+            """)
+    List<TripMember> findAllWithUsersByTripId(@Param("tripId") UUID tripId);
 
     long countByTrip_Id(UUID tripId);
 }

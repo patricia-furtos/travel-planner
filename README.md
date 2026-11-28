@@ -75,10 +75,15 @@ cd travel-planner
 The dashboard uses the signed-in Supabase session to call the backend. Requests to trip endpoints must include the Supabase access token as a bearer token; the backend derives the user ID from the verified token rather than trusting a client-supplied ID.
 
 - `GET /api/trips` — list trips for the signed-in user.
+- `GET /api/trips/{tripId}` — return trip details and members (trip members only).
 - `POST /api/trips` — create a trip with `name` and optional `destination`, `startDate`, and `endDate`. The response includes its generated `inviteCode`.
 - `POST /api/trips/join` — join a trip with `{ "inviteCode": "..." }`.
+- `GET /api/trips/{tripId}/itinerary` — list itinerary items by date and start time.
+- `POST /api/trips/{tripId}/itinerary` — add an item with `title`, ISO `dayDate`, optional `startTime`, `description`, `location`, and `category`.
+- `PATCH /api/trips/{tripId}/itinerary/{itemId}/toggle` — toggle an item's completion state.
+- `DELETE /api/trips/{tripId}/itinerary/{itemId}` — delete an item.
 
-The trip owner is automatically added as a member. Invite codes are case-insensitive, and joining a trip the user already belongs to is safe to repeat.
+All trip detail and itinerary endpoints require a valid Supabase bearer token and verify trip membership. The trip owner is automatically added as a member. Invite codes are case-insensitive, and joining a trip the user already belongs to is safe to repeat.
 
 ---
 

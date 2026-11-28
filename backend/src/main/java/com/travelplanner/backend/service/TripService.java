@@ -7,8 +7,11 @@ import java.util.List;
 import java.util.UUID;
 
 import com.travelplanner.backend.dto.CreateTripRequest;
+import com.travelplanner.backend.dto.TripDetailsResponse;
+import com.travelplanner.backend.dto.TripMemberResponse;
 import com.travelplanner.backend.dto.TripResponse;
 import com.travelplanner.backend.model.Trip;
+import com.travelplanner.backend.model.TripMember;
 import com.travelplanner.backend.model.User;
 import com.travelplanner.backend.repository.TripMemberRepository;
 import com.travelplanner.backend.repository.TripRepository;
@@ -38,6 +41,36 @@ public class TripService {
         return tripRepository.findAllForMember(userId).stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public TripDetailsResponse getTripDetails(UUID userId, UUID tripId) {
+        Trip trip = tripRepository.findById(tripId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Nu am găsit această excursie."));
+        if (!tripMemberRepository.existsByTrip_IdAndUser_Id(tripId, userId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Nu ai acces la această excursie.");
+        }
+
+        List<TripMemberResponse> members = tripMemberRepository.findAllWithUsersByTripId(tripId).stream()
+                .map(this::toMemberResponse)
+                .toList();
+        User owner = trip.getOwner();
+        return new TripDetailsResponse(
+                trip.getId(),
+                trip.getName(),
+                trip.getDestination(),
+                trip.getStartDate(),
+                trip.getEndDate(),
+                trip.getInviteCode(),
+                owner.getId(),
+                owner.getFullName(),
+                members.size(),
+                trip.getCreatedAt(),
+                members);
     }
 
     @Transactional
@@ -131,5 +164,10 @@ public class TripService {
                 owner.getFullName(),
                 memberCount,
                 trip.getCreatedAt());
+    }
+
+    private TripMemberResponse toMemberResponse(TripMember member) {
+        User user = member.getUser();
+        return new TripMemberResponse(user.getId(), user.getFullName(), user.getEmail());
     }
 }
