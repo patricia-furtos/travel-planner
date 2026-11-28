@@ -13,6 +13,7 @@ export type Trip = {
   inviteCode: string
   ownerId: string
   ownerName: string | null
+  baseCurrency: string
   memberCount: number
   createdAt: string
 }
@@ -22,6 +23,56 @@ export type CreateTripInput = {
   destination: string
   startDate: string | null
   endDate: string | null
+  baseCurrency: string
+}
+
+export type ExpenseShare = {
+  userId: string
+  userName: string
+  amount: number
+}
+
+export type Expense = {
+  id: string
+  description: string
+  amount: number
+  currency: string
+  baseAmount: number
+  exchangeRate: number
+  exchangeRateDate: string
+  createdAt: string
+  paidById: string
+  paidByName: string
+  shares: ExpenseShare[]
+}
+
+export type MemberBalance = {
+  userId: string
+  userName: string
+  paid: number
+  owed: number
+  balance: number
+}
+
+export type Settlement = {
+  fromUserId: string
+  fromUserName: string
+  toUserId: string
+  toUserName: string
+  amount: number
+}
+
+export type Budget = {
+  baseCurrency: string
+  balances: MemberBalance[]
+  expenses: Expense[]
+  settlements: Settlement[]
+}
+
+export type CreateExpenseInput = {
+  description: string
+  amount: number
+  currency: string
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -69,6 +120,17 @@ export function getTrips() {
 
 export function createTrip(input: CreateTripInput) {
   return backendRequest<Trip>("/api/trips", {
+    method: "POST",
+    body: JSON.stringify(input),
+  })
+}
+
+export function getTripBudget(tripId: string) {
+  return backendRequest<Budget>(`/api/trips/${tripId}/budget`)
+}
+
+export function createExpense(tripId: string, input: CreateExpenseInput) {
+  return backendRequest<Expense>(`/api/trips/${tripId}/expenses`, {
     method: "POST",
     body: JSON.stringify(input),
   })

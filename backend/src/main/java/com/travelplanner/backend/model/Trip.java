@@ -39,6 +39,9 @@ public class Trip {
     @Column(nullable = false, unique = true, length = 12)
     private String inviteCode;
 
+    @Column(nullable = false, length = 3, columnDefinition = "varchar(3) default 'EUR'")
+    private String baseCurrency;
+
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
@@ -55,15 +58,27 @@ public class Trip {
             LocalDate startDate,
             LocalDate endDate,
             String inviteCode,
-            User owner) {
+            User owner,
+            String baseCurrency) {
         this.id = UUID.randomUUID();
         this.name = name;
         this.destination = destination;
         this.startDate = startDate;
         this.endDate = endDate;
         this.inviteCode = inviteCode;
+        this.baseCurrency = baseCurrency;
         this.owner = owner;
         this.createdAt = LocalDateTime.now();
+    }
+
+    public Trip(
+            String name,
+            String destination,
+            LocalDate startDate,
+            LocalDate endDate,
+            String inviteCode,
+            User owner) {
+        this(name, destination, startDate, endDate, inviteCode, owner, "EUR");
     }
 
     public void addMember(User user) {

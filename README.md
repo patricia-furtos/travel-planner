@@ -75,10 +75,13 @@ cd travel-planner
 The dashboard uses the signed-in Supabase session to call the backend. Requests to trip endpoints must include the Supabase access token as a bearer token; the backend derives the user ID from the verified token rather than trusting a client-supplied ID.
 
 - `GET /api/trips` — list trips for the signed-in user.
-- `POST /api/trips` — create a trip with `name` and optional `destination`, `startDate`, and `endDate`. The response includes its generated `inviteCode`.
+- `POST /api/trips` — create a trip with `name` and optional `destination`, `startDate`, `endDate`, and ISO 4217 `baseCurrency` (defaults to `EUR`). The response includes its generated `inviteCode`.
 - `POST /api/trips/join` — join a trip with `{ "inviteCode": "..." }`.
+- `GET /api/trips/{tripId}/budget` — get member balances, recorded expenses, and a simplified settlement plan.
+- `POST /api/trips/{tripId}/expenses` — add `{ "description": "...", "amount": 42.50, "currency": "USD" }`. The signed-in member is recorded as payer; the expense is split equally among trip members when it is added.
 
 The trip owner is automatically added as a member. Invite codes are case-insensitive, and joining a trip the user already belongs to is safe to repeat.
+Expense totals are converted to the trip's base currency using the latest available Frankfurter exchange rate. The original amount, conversion rate, and rate date are stored with each expense so historical totals remain stable. Settlement suggestions net all recorded shared expenses and do not record actual repayments.
 
 ---
 

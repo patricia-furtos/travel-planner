@@ -13,6 +13,7 @@ public record TripResponse(
         String inviteCode,
         UUID ownerId,
         String ownerName,
+        String baseCurrency,
         int memberCount,
         LocalDateTime createdAt) {
 }

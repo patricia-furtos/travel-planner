@@ -5,6 +5,7 @@ import type { FormEvent } from "react"
 import type { User } from "@supabase/supabase-js"
 import { useRouter } from "next/navigation"
 import { createTrip, getTrips, joinTrip, type Trip } from "@/lib/backend-api"
+import TripBudget from "@/components/trip-budget"
 import { createClient } from "@/lib/supabase"
 
 function formatTripDates(trip: Trip) {
@@ -32,7 +33,9 @@ export default function DashboardPage() {
   const [destination, setDestination] = useState("")
   const [startDate, setStartDate] = useState("")
   const [endDate, setEndDate] = useState("")
+  const [baseCurrency, setBaseCurrency] = useState("EUR")
   const [inviteCode, setInviteCode] = useState("")
+  const [expandedBudgetId, setExpandedBudgetId] = useState<string | null>(null)
   const router = useRouter()
 
   useEffect(() => {
@@ -92,12 +95,14 @@ export default function DashboardPage() {
         destination,
         startDate: startDate || null,
         endDate: endDate || null,
+        baseCurrency,
       })
       setTrips((currentTrips) => [trip, ...currentTrips])
       setName("")
       setDestination("")
       setStartDate("")
       setEndDate("")
+      setBaseCurrency("EUR")
       setActiveForm(null)
       setSuccess(`Excursia a fost creată. Codul de invitație: ${trip.inviteCode}`)
     } catch (err) {
@@ -237,6 +242,22 @@ export default function DashboardPage() {
                 className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal"
               />
             </label>
+            <label className="text-sm font-medium text-slate-700">
+              Moneda bugetului
+              <select
+                value={baseCurrency}
+                onChange={(event) => setBaseCurrency(event.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal"
+              >
+                <option value="EUR">EUR — Euro</option>
+                <option value="USD">USD — Dolar american</option>
+                <option value="GBP">GBP — Liră sterlină</option>
+                <option value="RON">RON — Leu românesc</option>
+                <option value="JPY">JPY — Yen japonez</option>
+                <option value="CHF">CHF — Franc elvețian</option>
+                <option value="CAD">CAD — Dolar canadian</option>
+              </select>
+            </label>
             <div className="flex justify-end gap-2 sm:col-span-2">
               <button
                 type="button"
@@ -324,6 +345,19 @@ export default function DashboardPage() {
                     {trip.inviteCode}
                   </p>
                 </div>
+                <button
+                  type="button"
+                  aria-expanded={expandedBudgetId === trip.id}
+                  onClick={() =>
+                    setExpandedBudgetId((current) => current === trip.id ? null : trip.id)
+                  }
+                  className="mt-4 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  {expandedBudgetId === trip.id ? "Închide bugetul" : "Buget și cheltuieli"}
+                </button>
+                {expandedBudgetId === trip.id && (
+                  <TripBudget key={trip.id} tripId={trip.id} baseCurrency={trip.baseCurrency} />
+                )}
               </article>
             ))}
           </div>

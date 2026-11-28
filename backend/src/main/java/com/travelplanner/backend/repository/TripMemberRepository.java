@@ -1,9 +1,11 @@
 package com.travelplanner.backend.repository;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import com.travelplanner.backend.model.TripMember;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -24,4 +26,9 @@ public interface TripMemberRepository extends JpaRepository<TripMember, UUID> {
             @Param("joinedAt") LocalDateTime joinedAt);
 
     long countByTrip_Id(UUID tripId);
+
+    boolean existsByTrip_IdAndUser_Id(UUID tripId, UUID userId);
+
+    @EntityGraph(attributePaths = "user")
+    List<TripMember> findAllByTrip_IdOrderByJoinedAtAsc(UUID tripId);
 }

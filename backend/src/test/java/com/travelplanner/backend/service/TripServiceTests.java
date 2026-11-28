@@ -58,6 +58,7 @@ class TripServiceTests {
         assertThat(created.destination()).isEqualTo("Rome");
         assertThat(created.inviteCode()).matches("[A-HJ-NP-Z2-9]{10}");
         assertThat(created.ownerId()).isEqualTo(userId);
+        assertThat(created.baseCurrency()).isEqualTo("EUR");
         assertThat(created.memberCount()).isEqualTo(1);
     }
 

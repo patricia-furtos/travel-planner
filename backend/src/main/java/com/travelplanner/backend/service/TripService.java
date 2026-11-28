@@ -3,7 +3,9 @@ package com.travelplanner.backend.service;
 import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Currency;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 import com.travelplanner.backend.dto.CreateTripRequest;
@@ -51,6 +53,7 @@ public class TripService {
                     HttpStatus.BAD_REQUEST,
                     "Data de început trebuie să fie înaintea datei de sfârșit.");
         }
+        String baseCurrency = normalizeCurrency(request.baseCurrency());
 
         Trip trip = new Trip(
                 request.name().trim(),
@@ -58,7 +61,8 @@ public class TripService {
                 request.startDate(),
                 request.endDate(),
                 generateInviteCode(),
-                owner);
+                owner,
+                baseCurrency);
         trip.addMember(owner);
         return toResponse(tripRepository.save(trip));
     }
@@ -129,7 +133,25 @@ public class TripService {
                 trip.getInviteCode(),
                 owner.getId(),
                 owner.getFullName(),
+                trip.getBaseCurrency(),
                 memberCount,
                 trip.getCreatedAt());
+    }
+
+    private String normalizeCurrency(String currency) {
+        String normalized = currency == null || currency.isBlank()
+                ? "EUR"
+                : currency.trim().toUpperCase(Locale.ROOT);
+        try {
+            if (Currency.getInstance(normalized).getDefaultFractionDigits() < 0) {
+                throw new IllegalArgumentException("Currency has no minor-unit definition.");
+            }
+            return normalized;
+        } catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Moneda de bază trebuie să fie un cod ISO 4217 valid.",
+                    exception);
+        }
     }
 }
