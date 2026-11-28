@@ -17,11 +17,41 @@ export type Trip = {
   createdAt: string
 }
 
+export type TripDetails = Trip & {
+  members: Array<{
+    id: string
+    fullName: string | null
+    email: string
+  }>
+}
+
+export type ItineraryItem = {
+  id: string
+  title: string
+  description: string | null
+  location: string | null
+  dayDate: string
+  startTime: string | null
+  category: "FLIGHT" | "ACCOMMODATION" | "ACTIVITY" | "FOOD" | "OTHER"
+  completed: boolean
+  createdBy: string
+  createdAt: string
+}
+
 export type CreateTripInput = {
   name: string
   destination: string
   startDate: string | null
   endDate: string | null
+}
+
+export type CreateItineraryItemInput = {
+  title: string
+  description: string | null
+  location: string | null
+  dayDate: string
+  startTime: string | null
+  category: ItineraryItem["category"]
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -48,7 +78,15 @@ async function backendRequest<T>(path: string, options: RequestInit = {}): Promi
     `${backendUrl}${path}`,
     { ...options, headers },
   )
-  const payload: unknown = await response.json()
+  const responseText = await response.text()
+  let payload: unknown
+  if (responseText) {
+    try {
+      payload = JSON.parse(responseText)
+    } catch {
+      payload = responseText
+    }
+  }
 
   if (!response.ok) {
     const message =
@@ -61,6 +99,10 @@ async function backendRequest<T>(path: string, options: RequestInit = {}): Promi
   }
 
   return payload as T
+}
+
+export function getTrip(tripId: string) {
+  return backendRequest<TripDetails>(`/api/trips/${tripId}`)
 }
 
 export function getTrips() {
@@ -78,5 +120,28 @@ export function joinTrip(inviteCode: string) {
   return backendRequest<Trip>("/api/trips/join", {
     method: "POST",
     body: JSON.stringify({ inviteCode }),
+  })
+}
+
+export function getItinerary(tripId: string) {
+  return backendRequest<ItineraryItem[]>(`/api/trips/${tripId}/itinerary`)
+}
+
+export function createItineraryItem(tripId: string, input: CreateItineraryItemInput) {
+  return backendRequest<ItineraryItem>(`/api/trips/${tripId}/itinerary`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  })
+}
+
+export function toggleItineraryItem(tripId: string, itemId: string) {
+  return backendRequest<ItineraryItem>(`/api/trips/${tripId}/itinerary/${itemId}/toggle`, {
+    method: "PATCH",
+  })
+}
+
+export function deleteItineraryItem(tripId: string, itemId: string) {
+  return backendRequest<void>(`/api/trips/${tripId}/itinerary/${itemId}`, {
+    method: "DELETE",
   })
 }

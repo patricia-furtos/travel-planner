@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import com.travelplanner.backend.dto.CreateTripRequest;
 import com.travelplanner.backend.dto.JoinTripRequest;
+import com.travelplanner.backend.dto.TripDetailsResponse;
 import com.travelplanner.backend.dto.TripResponse;
 import com.travelplanner.backend.service.TripService;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -29,6 +31,13 @@ public class TripController {
     @GetMapping
     public List<TripResponse> getTrips(@AuthenticationPrincipal Jwt jwt) {
         return tripService.getTrips(userIdFrom(jwt));
+    }
+
+    @GetMapping("/{tripId}")
+    public TripDetailsResponse getTripDetails(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID tripId) {
+        return tripService.getTripDetails(userIdFrom(jwt), tripId);
     }
 
     @PostMapping
@@ -50,6 +59,9 @@ public class TripController {
     }
 
     private UUID userIdFrom(Jwt jwt) {
+        if (jwt == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Autentificarea este obligatorie.");
+        }
         try {
             return UUID.fromString(jwt.getSubject());
         } catch (IllegalArgumentException exception) {
