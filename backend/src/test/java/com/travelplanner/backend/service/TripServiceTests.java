@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 import com.travelplanner.backend.dto.CreateTripRequest;
+import com.travelplanner.backend.dto.TripDetailsResponse;
 import com.travelplanner.backend.dto.TripResponse;
 import com.travelplanner.backend.model.Trip;
 import com.travelplanner.backend.model.User;
@@ -58,6 +59,7 @@ class TripServiceTests {
         assertThat(created.destination()).isEqualTo("Rome");
         assertThat(created.inviteCode()).matches("[A-HJ-NP-Z2-9]{10}");
         assertThat(created.ownerId()).isEqualTo(userId);
+        assertThat(created.baseCurrency()).isEqualTo("EUR");
         assertThat(created.memberCount()).isEqualTo(1);
     }
 
@@ -99,6 +101,23 @@ class TripServiceTests {
         assertThat(joined.memberCount()).isEqualTo(2);
         verify(tripMemberRepository).insertIfAbsent(
                 any(UUID.class), eq(trip.getId()), eq(memberId), any(LocalDateTime.class));
+    }
+
+    @Test
+    void getTripDetailsReturnsBaseCurrencyAndMembersToTripMembers() {
+        UUID userId = UUID.randomUUID();
+        User owner = new User(userId, "owner@example.com", "Trip Owner", null);
+        Trip trip = new Trip("Weekend", "Rome", null, null, "ABCD2345EF", owner, "USD");
+        trip.addMember(owner);
+        when(tripRepository.findById(trip.getId())).thenReturn(Optional.of(trip));
+        when(tripMemberRepository.existsByTrip_IdAndUser_Id(trip.getId(), userId)).thenReturn(true);
+        when(tripMemberRepository.findAllWithUsersByTripId(trip.getId())).thenReturn(trip.getMembers());
+
+        TripDetailsResponse details = tripService.getTripDetails(userId, trip.getId());
+
+        assertThat(details.baseCurrency()).isEqualTo("USD");
+        assertThat(details.members()).hasSize(1);
+        assertThat(details.members().getFirst().email()).isEqualTo("owner@example.com");
     }
 
     @Test

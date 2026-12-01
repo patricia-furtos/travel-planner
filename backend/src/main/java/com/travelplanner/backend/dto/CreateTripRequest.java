@@ -6,5 +6,10 @@ public record CreateTripRequest(
         String name,
         String destination,
         LocalDate startDate,
-        LocalDate endDate) {
+        LocalDate endDate,
+        String baseCurrency) {
+
+    public CreateTripRequest(String name, String destination, LocalDate startDate, LocalDate endDate) {
+        this(name, destination, startDate, endDate, null);
+    }
 }

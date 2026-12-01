@@ -9,6 +9,7 @@ public record TripDetailsResponse(
         UUID id,
         String name,
         String destination,
+        String baseCurrency,
         LocalDate startDate,
         LocalDate endDate,
         String inviteCode,

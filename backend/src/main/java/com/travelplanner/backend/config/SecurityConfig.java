@@ -92,4 +92,8 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/**", configuration);
         return source;
     }
+    @Bean
+public com.fasterxml.jackson.databind.ObjectMapper legacyObjectMapper() {
+    return new com.fasterxml.jackson.databind.ObjectMapper();
+}
 }
