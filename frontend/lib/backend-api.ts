@@ -105,6 +105,15 @@ export type CreateItineraryItemInput = {
   category: ItineraryItem["category"]
 }
 
+export type CreateItineraryItemInput = {
+  title: string
+  description: string | null
+  location: string | null
+  dayDate: string
+  startTime: string | null
+  category: ItineraryItem["category"]
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null
 }

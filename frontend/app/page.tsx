@@ -322,52 +322,34 @@ export default function DashboardPage() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {trips.map((trip) => (
-              <article
+              <Link
                 key={trip.id}
-                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                href={`/trips/${trip.id}`}
+                className="block rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-slate-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-900"
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <h3 className="text-lg font-semibold text-slate-900">{trip.name}</h3>
-                    <p className="mt-1 text-sm text-slate-600">
-                      {trip.destination || "Destinație nespecificată"}
+                <article>
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <h3 className="text-lg font-semibold text-slate-900">{trip.name}</h3>
+                      <p className="mt-1 text-sm text-slate-600">
+                        {trip.destination || "Destinație nespecificată"}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                      {trip.memberCount} {trip.memberCount === 1 ? "membru" : "membri"}
+                    </span>
+                  </div>
+                  <p className="mt-4 text-sm text-slate-500">{formatTripDates(trip)}</p>
+                  <div className="mt-5 border-t border-slate-100 pt-4">
+                    <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                      Cod de invitație
+                    </p>
+                    <p className="mt-1 font-mono text-lg font-semibold tracking-wider text-slate-900">
+                      {trip.inviteCode}
                     </p>
                   </div>
-                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-                    {trip.memberCount} {trip.memberCount === 1 ? "membru" : "membri"}
-                  </span>
-                </div>
-                <p className="mt-4 text-sm text-slate-500">{formatTripDates(trip)}</p>
-                <div className="mt-5 border-t border-slate-100 pt-4">
-                  <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                    Cod de invitație
-                  </p>
-                  <p className="mt-1 font-mono text-lg font-semibold tracking-wider text-slate-900">
-                    {trip.inviteCode}
-                  </p>
-                </div>
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <Link
-                    href={`/trips/${trip.id}`}
-                    className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-                  >
-                    Itinerariu
-                  </Link>
-                  <button
-                    type="button"
-                    aria-expanded={expandedBudgetId === trip.id}
-                    onClick={() =>
-                      setExpandedBudgetId((current) => current === trip.id ? null : trip.id)
-                    }
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                  >
-                    {expandedBudgetId === trip.id ? "Închide bugetul" : "Buget și cheltuieli"}
-                  </button>
-                </div>
-                {expandedBudgetId === trip.id && (
-                  <TripBudget key={trip.id} tripId={trip.id} baseCurrency={trip.baseCurrency} />
-                )}
-              </article>
+                </article>
+              </Link>
             ))}
           </div>
         )}

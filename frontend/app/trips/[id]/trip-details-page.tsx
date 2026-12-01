@@ -16,7 +16,6 @@ import type {
   ItineraryItem,
   TripDetails,
 } from "@/lib/backend-api"
-import TripBudget from "@/components/trip-budget"
 import { createClient } from "@/lib/supabase"
 
 const categories: Array<{ value: ItineraryItem["category"]; label: string }> = [
@@ -94,22 +93,13 @@ export default function TripDetailsPage({ tripId }: { tripId: string }) {
           return
         }
 
-        const tripDetails = await getTrip(tripId)
+        const [tripDetails, itinerary] = await Promise.all([
+          getTrip(tripId),
+          getItinerary(tripId),
+        ])
         if (cancelled) return
         setTrip(tripDetails)
-        try {
-          const itinerary = await getItinerary(tripId)
-          if (cancelled) return
-          setItems(sortItems(itinerary))
-        } catch (itineraryError) {
-          if (!cancelled) {
-            setError(
-              itineraryError instanceof Error
-                ? itineraryError.message
-                : "Itinerariul nu a putut fi încărcat.",
-            )
-          }
-        }
+        setItems(sortItems(itinerary))
       } catch (loadError) {
         if (!cancelled) {
           setError(loadError instanceof Error ? loadError.message : "Excursia nu a putut fi încărcată.")
@@ -306,7 +296,7 @@ export default function TripDetailsPage({ tripId }: { tripId: string }) {
               }`}
             >
               {label}
-              {tab === "checklist" && <span className="ml-2 text-xs text-slate-400">În curând</span>}
+              {tab !== "itinerary" && <span className="ml-2 text-xs text-slate-400">În curând</span>}
             </button>
           ))}
         </nav>
@@ -385,12 +375,12 @@ export default function TripDetailsPage({ tripId }: { tripId: string }) {
               </div>
             )}
           </section>
-        ) : activeTab === "expenses" ? (
-          <TripBudget key={tripId} tripId={tripId} baseCurrency={trip.baseCurrency} />
         ) : (
           <section className="py-12 text-center">
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10">
-              <h2 className="text-xl font-semibold text-slate-800">Checklist</h2>
+              <h2 className="text-xl font-semibold text-slate-800">
+                {activeTab === "expenses" ? "Cheltuieli" : "Checklist"}
+              </h2>
               <p className="mt-2 text-sm text-slate-500">În curând</p>
             </div>
           </section>
