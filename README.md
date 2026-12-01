@@ -77,6 +77,11 @@ The dashboard uses the signed-in Supabase session to call the backend. Requests 
 - `GET /api/trips` — list trips for the signed-in user.
 - `POST /api/trips` — create a trip with `name` and optional `destination`, `startDate`, `endDate`, and ISO 4217 `baseCurrency` (defaults to `EUR`). The response includes its generated `inviteCode`.
 - `POST /api/trips/join` — join a trip with `{ "inviteCode": "..." }`.
+- `GET /api/trips/{tripId}` — return trip details and members (trip members only).
+- `GET /api/trips/{tripId}/itinerary` — list itinerary items by date and start time.
+- `POST /api/trips/{tripId}/itinerary` — add an item with `title`, ISO `dayDate`, optional `startTime`, `description`, `location`, and `category`.
+- `PATCH /api/trips/{tripId}/itinerary/{itemId}/toggle` — toggle an item's completion state.
+- `DELETE /api/trips/{tripId}/itinerary/{itemId}` — delete an item.
 - `GET /api/trips/{tripId}/budget` — get member balances, recorded expenses, and a simplified settlement plan.
 - `POST /api/trips/{tripId}/expenses` — add `{ "description": "...", "amount": 42.50, "currency": "USD" }`. The signed-in member is recorded as payer; the expense is split equally among trip members when it is added.
 

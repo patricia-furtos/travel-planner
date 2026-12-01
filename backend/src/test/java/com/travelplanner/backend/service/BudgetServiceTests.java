@@ -67,6 +67,8 @@ class BudgetServiceTests {
     @Test
     void addExpenseConvertsForeignCurrencyAndSplitsAllCentsAcrossMembers() {
         stubTripMembership(trip);
+        when(tripMemberRepository.findAllByTrip_IdOrderByJoinedAtAsc(trip.getId()))
+                .thenReturn(trip.getMembers());
         when(currencyConversionService.normalizeCurrency("USD")).thenReturn("USD");
         when(currencyConversionService.getRate("USD", "EUR"))
                 .thenReturn(new CurrencyConversionService.RateQuote(
@@ -100,6 +102,8 @@ class BudgetServiceTests {
                 .map(TripMember::getUser)
                 .forEach(jpyTrip::addMember);
         stubTripMembership(jpyTrip);
+        when(tripMemberRepository.findAllByTrip_IdOrderByJoinedAtAsc(jpyTrip.getId()))
+                .thenReturn(jpyTrip.getMembers());
         when(currencyConversionService.normalizeCurrency("USD")).thenReturn("USD");
         when(currencyConversionService.getRate("USD", "JPY"))
                 .thenReturn(new CurrencyConversionService.RateQuote(
@@ -124,6 +128,8 @@ class BudgetServiceTests {
     @Test
     void getBudgetCalculatesMinimalSettlementTransfers() {
         stubTripMembership(trip);
+        when(tripMemberRepository.findAllByTrip_IdOrderByJoinedAtAsc(trip.getId()))
+                .thenReturn(trip.getMembers());
         when(currencyConversionService.normalizeCurrency("EUR")).thenReturn("EUR");
         when(currencyConversionService.getRate("EUR", "EUR"))
                 .thenReturn(new CurrencyConversionService.RateQuote(
@@ -166,7 +172,5 @@ class BudgetServiceTests {
     private void stubTripMembership(Trip targetTrip) {
         when(tripRepository.findById(targetTrip.getId())).thenReturn(Optional.of(targetTrip));
         when(tripMemberRepository.existsByTrip_IdAndUser_Id(targetTrip.getId(), payer.getId())).thenReturn(true);
-        when(tripMemberRepository.findAllByTrip_IdOrderByJoinedAtAsc(targetTrip.getId()))
-                .thenReturn(targetTrip.getMembers());
     }
 }

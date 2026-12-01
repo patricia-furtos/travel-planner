@@ -25,9 +25,18 @@ public interface TripMemberRepository extends JpaRepository<TripMember, UUID> {
             @Param("userId") UUID userId,
             @Param("joinedAt") LocalDateTime joinedAt);
 
-    long countByTrip_Id(UUID tripId);
-
     boolean existsByTrip_IdAndUser_Id(UUID tripId, UUID userId);
+
+    @Query("""
+            select membership
+            from TripMember membership
+            join fetch membership.user
+            where membership.trip.id = :tripId
+            order by membership.joinedAt asc
+            """)
+    List<TripMember> findAllWithUsersByTripId(@Param("tripId") UUID tripId);
+
+    long countByTrip_Id(UUID tripId);
 
     @EntityGraph(attributePaths = "user")
     List<TripMember> findAllByTrip_IdOrderByJoinedAtAsc(UUID tripId);

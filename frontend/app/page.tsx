@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
 import type { User } from "@supabase/supabase-js"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { createTrip, getTrips, joinTrip, type Trip } from "@/lib/backend-api"
 import TripBudget from "@/components/trip-budget"
@@ -345,16 +346,24 @@ export default function DashboardPage() {
                     {trip.inviteCode}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  aria-expanded={expandedBudgetId === trip.id}
-                  onClick={() =>
-                    setExpandedBudgetId((current) => current === trip.id ? null : trip.id)
-                  }
-                  className="mt-4 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  {expandedBudgetId === trip.id ? "Închide bugetul" : "Buget și cheltuieli"}
-                </button>
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/trips/${trip.id}`}
+                    className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                  >
+                    Itinerariu
+                  </Link>
+                  <button
+                    type="button"
+                    aria-expanded={expandedBudgetId === trip.id}
+                    onClick={() =>
+                      setExpandedBudgetId((current) => current === trip.id ? null : trip.id)
+                    }
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    {expandedBudgetId === trip.id ? "Închide bugetul" : "Buget și cheltuieli"}
+                  </button>
+                </div>
                 {expandedBudgetId === trip.id && (
                   <TripBudget key={trip.id} tripId={trip.id} baseCurrency={trip.baseCurrency} />
                 )}
