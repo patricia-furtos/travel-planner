@@ -1,5 +1,6 @@
 "use client"
-
+import TripBudget from "@/components/trip-budget"
+import TripChecklist from "@/components/trip-checklist"
 import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
 import Link from "next/link"
@@ -296,7 +297,6 @@ export default function TripDetailsPage({ tripId }: { tripId: string }) {
               }`}
             >
               {label}
-              {tab !== "itinerary" && <span className="ml-2 text-xs text-slate-400">În curând</span>}
             </button>
           ))}
         </nav>
@@ -375,15 +375,14 @@ export default function TripDetailsPage({ tripId }: { tripId: string }) {
               </div>
             )}
           </section>
-        ) : (
-          <section className="py-12 text-center">
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10">
-              <h2 className="text-xl font-semibold text-slate-800">
-                {activeTab === "expenses" ? "Cheltuieli" : "Checklist"}
-              </h2>
-              <p className="mt-2 text-sm text-slate-500">În curând</p>
+        ) : activeTab === "expenses" ? (
+          <section className="py-6">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <TripBudget tripId={trip.id} baseCurrency={trip.baseCurrency} />
             </div>
           </section>
+        ) : (
+          <TripChecklist tripId={trip.id} />
         )}
       </main>
 

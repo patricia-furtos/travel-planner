@@ -39,6 +39,14 @@ export type ItineraryItem = {
   createdAt: string
 }
 
+export type ChecklistItem = {
+  id: string
+  title: string
+  completed: boolean
+  createdBy: string
+  createdAt: string
+}
+
 export type CreateTripInput = {
   name: string
   destination: string
@@ -96,6 +104,7 @@ export type CreateExpenseInput = {
   currency: string
 }
 
+
 export type CreateItineraryItemInput = {
   title: string
   description: string | null
@@ -105,13 +114,8 @@ export type CreateItineraryItemInput = {
   category: ItineraryItem["category"]
 }
 
-export type CreateItineraryItemInput = {
+export type CreateChecklistItemInput = {
   title: string
-  description: string | null
-  location: string | null
-  dayDate: string
-  startTime: string | null
-  category: ItineraryItem["category"]
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -213,6 +217,29 @@ export function toggleItineraryItem(tripId: string, itemId: string) {
 
 export function deleteItineraryItem(tripId: string, itemId: string) {
   return backendRequest<void>(`/api/trips/${tripId}/itinerary/${itemId}`, {
+    method: "DELETE",
+  })
+}
+
+export function getChecklist(tripId: string) {
+  return backendRequest<ChecklistItem[]>(`/api/trips/${tripId}/checklist`)
+}
+
+export function createChecklistItem(tripId: string, input: CreateChecklistItemInput) {
+  return backendRequest<ChecklistItem>(`/api/trips/${tripId}/checklist`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  })
+}
+
+export function toggleChecklistItem(tripId: string, itemId: string) {
+  return backendRequest<ChecklistItem>(`/api/trips/${tripId}/checklist/${itemId}/toggle`, {
+    method: "PATCH",
+  })
+}
+
+export function deleteChecklistItem(tripId: string, itemId: string) {
+  return backendRequest<void>(`/api/trips/${tripId}/checklist/${itemId}`, {
     method: "DELETE",
   })
 }

@@ -6,7 +6,6 @@ import type { User } from "@supabase/supabase-js"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { createTrip, getTrips, joinTrip, type Trip } from "@/lib/backend-api"
-import TripBudget from "@/components/trip-budget"
 import { createClient } from "@/lib/supabase"
 
 function formatTripDates(trip: Trip) {
@@ -36,7 +35,6 @@ export default function DashboardPage() {
   const [endDate, setEndDate] = useState("")
   const [baseCurrency, setBaseCurrency] = useState("EUR")
   const [inviteCode, setInviteCode] = useState("")
-  const [expandedBudgetId, setExpandedBudgetId] = useState<string | null>(null)
   const router = useRouter()
 
   useEffect(() => {
