@@ -44,6 +44,9 @@ export type ChecklistItem = {
   title: string
   completed: boolean
   createdBy: string
+  createdByName: string
+  assignedToId: string | null
+  assignedToName: string | null
   createdAt: string
 }
 
@@ -116,6 +119,7 @@ export type CreateItineraryItemInput = {
 
 export type CreateChecklistItemInput = {
   title: string
+  assignedToId?: string | null
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -234,6 +238,12 @@ export function createChecklistItem(tripId: string, input: CreateChecklistItemIn
 
 export function toggleChecklistItem(tripId: string, itemId: string) {
   return backendRequest<ChecklistItem>(`/api/trips/${tripId}/checklist/${itemId}/toggle`, {
+    method: "PATCH",
+  })
+}
+
+export function claimChecklistItem(tripId: string, itemId: string) {
+  return backendRequest<ChecklistItem>(`/api/trips/${tripId}/checklist/${itemId}/claim`, {
     method: "PATCH",
   })
 }

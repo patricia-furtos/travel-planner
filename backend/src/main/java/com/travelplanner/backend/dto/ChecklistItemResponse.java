@@ -8,5 +8,8 @@ public record ChecklistItemResponse(
         String title,
         boolean completed,
         UUID createdBy,
+        String createdByName,
+        UUID assignedToId,
+        String assignedToName,
         LocalDateTime createdAt) {
 }

@@ -52,6 +52,14 @@ public class ChecklistController {
         return checklistService.toggleItem(userIdFrom(jwt), tripId, itemId);
     }
 
+    @PatchMapping("/{itemId}/claim")
+    public ChecklistItemResponse claimItem(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID tripId,
+            @PathVariable UUID itemId) {
+        return checklistService.claimItem(userIdFrom(jwt), tripId, itemId);
+    }
+
     @DeleteMapping("/{itemId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteItem(

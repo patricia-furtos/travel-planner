@@ -1,4 +1,6 @@
 package com.travelplanner.backend.dto;
 
-public record CreateChecklistItemRequest(String title) {
+import java.util.UUID;
+
+public record CreateChecklistItemRequest(String title, UUID assignedToId) {
 }

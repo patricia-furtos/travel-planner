@@ -41,12 +41,24 @@ public class ChecklistService {
         if (request == null || request.title() == null || request.title().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Denumirea obiectului este obligatorie.");
         }
+        User assignedTo = null;
+        if (request.assignedToId() != null) {
+            if (!tripMemberRepository.existsByTrip_IdAndUser_Id(tripId, request.assignedToId())) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Responsabilul trebuie să fie membru al excursiei.");
+            }
+            assignedTo = userRepository.findById(request.assignedToId())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "Utilizatorul desemnat nu este sincronizat cu backend-ul."));
+        }
         User creator = userRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Utilizatorul nu este sincronizat cu backend-ul."));
 
-        ChecklistItem item = new ChecklistItem(trip, request.title().trim(), creator);
+        ChecklistItem item = new ChecklistItem(trip, request.title().trim(), creator, assignedTo);
         return toResponse(checklistItemRepository.save(item));
     }
 
@@ -55,6 +67,20 @@ public class ChecklistService {
         requireMemberTrip(userId, tripId);
         ChecklistItem item = findItem(tripId, itemId);
         item.toggleCompleted();
+        return toResponse(checklistItemRepository.save(item));
+    }
+
+    @Transactional
+    public ChecklistItemResponse claimItem(UUID userId, UUID tripId, UUID itemId) {
+        requireMemberTrip(userId, tripId);
+        ChecklistItem item = findItem(tripId, itemId);
+        User currentUser = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Utilizatorul nu este sincronizat cu backend-ul."));
+        boolean alreadyAssignedToCurrentUser = item.getAssignedTo() != null
+                && userId.equals(item.getAssignedTo().getId());
+        item.assignTo(alreadyAssignedToCurrentUser ? null : currentUser);
         return toResponse(checklistItemRepository.save(item));
     }
 
@@ -90,6 +116,15 @@ public class ChecklistService {
                 item.getTitle(),
                 item.isCompleted(),
                 item.getCreatedBy().getId(),
+                displayName(item.getCreatedBy()),
+                item.getAssignedTo() == null ? null : item.getAssignedTo().getId(),
+                item.getAssignedTo() == null ? null : displayName(item.getAssignedTo()),
                 item.getCreatedAt());
+    }
+
+    private String displayName(User user) {
+        return user.getFullName() == null || user.getFullName().isBlank()
+                ? user.getEmail()
+                : user.getFullName();
     }
 }

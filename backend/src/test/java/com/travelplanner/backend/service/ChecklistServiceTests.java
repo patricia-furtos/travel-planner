@@ -46,25 +46,32 @@ class ChecklistServiceTests {
     private ChecklistService checklistService;
 
     @Test
-    void addItemTrimsTitleAndSetsCreator() {
+    void addItemTrimsTitleAndSetsCreatorAndAssignee() {
         UUID userId = UUID.randomUUID();
         UUID tripId = UUID.randomUUID();
+        UUID assigneeId = UUID.randomUUID();
         User user = new User(userId, "member@example.com", "Trip Member", null);
+        User assignee = new User(assigneeId, "assignee@example.com", "Assignee", null);
         Trip trip = new Trip("Weekend", null, null, null, "ABCD2345EF", user);
         when(tripRepository.findById(tripId)).thenReturn(Optional.of(trip));
         when(tripMemberRepository.existsByTrip_IdAndUser_Id(tripId, userId)).thenReturn(true);
+        when(tripMemberRepository.existsByTrip_IdAndUser_Id(tripId, assigneeId)).thenReturn(true);
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(userRepository.findById(assigneeId)).thenReturn(Optional.of(assignee));
         when(checklistItemRepository.save(any(ChecklistItem.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         ChecklistItemResponse created = checklistService.addItem(
                 userId,
                 tripId,
-                new CreateChecklistItemRequest("  Pașaport  "));
+                new CreateChecklistItemRequest("  Pașaport  ", assigneeId));
 
         assertThat(created.title()).isEqualTo("Pașaport");
         assertThat(created.completed()).isFalse();
         assertThat(created.createdBy()).isEqualTo(userId);
+        assertThat(created.createdByName()).isEqualTo("Trip Member");
+        assertThat(created.assignedToId()).isEqualTo(assigneeId);
+        assertThat(created.assignedToName()).isEqualTo("Assignee");
     }
 
     @Test
@@ -79,7 +86,29 @@ class ChecklistServiceTests {
         assertThatThrownBy(() -> checklistService.addItem(
                 userId,
                 tripId,
-                new CreateChecklistItemRequest("  ")))
+                new CreateChecklistItemRequest("  ", null)))
+                .isInstanceOf(ResponseStatusException.class)
+                .extracting(exception -> ((ResponseStatusException) exception).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+
+        verify(checklistItemRepository, never()).save(any(ChecklistItem.class));
+    }
+
+    @Test
+    void addItemRejectsAssigneeWhoIsNotATripMember() {
+        UUID userId = UUID.randomUUID();
+        UUID tripId = UUID.randomUUID();
+        UUID assigneeId = UUID.randomUUID();
+        User user = new User(userId, "member@example.com", "Trip Member", null);
+        Trip trip = new Trip("Weekend", null, null, null, "ABCD2345EF", user);
+        when(tripRepository.findById(tripId)).thenReturn(Optional.of(trip));
+        when(tripMemberRepository.existsByTrip_IdAndUser_Id(tripId, userId)).thenReturn(true);
+        when(tripMemberRepository.existsByTrip_IdAndUser_Id(tripId, assigneeId)).thenReturn(false);
+
+        assertThatThrownBy(() -> checklistService.addItem(
+                userId,
+                tripId,
+                new CreateChecklistItemRequest("Pașaport", assigneeId)))
                 .isInstanceOf(ResponseStatusException.class)
                 .extracting(exception -> ((ResponseStatusException) exception).getStatusCode())
                 .isEqualTo(HttpStatus.BAD_REQUEST);
@@ -93,7 +122,7 @@ class ChecklistServiceTests {
         UUID tripId = UUID.randomUUID();
         User user = new User(userId, "member@example.com", "Trip Member", null);
         Trip trip = new Trip("Weekend", null, null, null, "ABCD2345EF", user);
-        ChecklistItem item = new ChecklistItem(trip, "Pașaport", user);
+        ChecklistItem item = new ChecklistItem(trip, "Pașaport", user, null);
         when(tripRepository.findById(tripId)).thenReturn(Optional.of(trip));
         when(tripMemberRepository.existsByTrip_IdAndUser_Id(tripId, userId)).thenReturn(true);
         when(checklistItemRepository.findByIdAndTrip_Id(item.getId(), tripId)).thenReturn(Optional.of(item));
@@ -102,6 +131,30 @@ class ChecklistServiceTests {
         ChecklistItemResponse updated = checklistService.toggleItem(userId, tripId, item.getId());
 
         assertThat(updated.completed()).isTrue();
+    }
+
+    @Test
+    void claimItemAssignsCurrentUserAndReleasesItemsAlreadyAssignedToThem() {
+        UUID userId = UUID.randomUUID();
+        UUID tripId = UUID.randomUUID();
+        User user = new User(userId, "member@example.com", "Trip Member", null);
+        Trip trip = new Trip("Weekend", null, null, null, "ABCD2345EF", user);
+        ChecklistItem item = new ChecklistItem(trip, "Pașaport", user, null);
+        when(tripRepository.findById(tripId)).thenReturn(Optional.of(trip));
+        when(tripMemberRepository.existsByTrip_IdAndUser_Id(tripId, userId)).thenReturn(true);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(checklistItemRepository.findByIdAndTrip_Id(item.getId(), tripId)).thenReturn(Optional.of(item));
+        when(checklistItemRepository.save(item)).thenReturn(item);
+
+        ChecklistItemResponse claimed = checklistService.claimItem(userId, tripId, item.getId());
+
+        assertThat(claimed.assignedToId()).isEqualTo(userId);
+        assertThat(claimed.assignedToName()).isEqualTo("Trip Member");
+
+        ChecklistItemResponse released = checklistService.claimItem(userId, tripId, item.getId());
+
+        assertThat(released.assignedToId()).isNull();
+        assertThat(released.assignedToName()).isNull();
     }
 
     @Test
@@ -120,7 +173,7 @@ class ChecklistServiceTests {
         assertThatThrownBy(() -> checklistService.addItem(
                 userId,
                 tripId,
-                new CreateChecklistItemRequest("Pașaport")))
+                new CreateChecklistItemRequest("Pașaport", null)))
                 .isInstanceOf(ResponseStatusException.class)
                 .extracting(exception -> ((ResponseStatusException) exception).getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);

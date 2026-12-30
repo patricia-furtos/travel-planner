@@ -63,6 +63,7 @@ function sortItems(items: ItineraryItem[]) {
 
 export default function TripDetailsPage({ tripId }: { tripId: string }) {
   const [trip, setTrip] = useState<TripDetails | null>(null)
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null)
   const [items, setItems] = useState<ItineraryItem[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -93,6 +94,7 @@ export default function TripDetailsPage({ tripId }: { tripId: string }) {
           router.replace("/login")
           return
         }
+        setCurrentUserId(user.id)
 
         const [tripDetails, itinerary] = await Promise.all([
           getTrip(tripId),
@@ -382,7 +384,11 @@ export default function TripDetailsPage({ tripId }: { tripId: string }) {
             </div>
           </section>
         ) : (
-          <TripChecklist tripId={trip.id} />
+          <TripChecklist
+            tripId={trip.id}
+            members={trip.members}
+            currentUserId={currentUserId}
+          />
         )}
       </main>
 
