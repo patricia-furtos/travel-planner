@@ -39,6 +39,10 @@ export type ItineraryItem = {
   createdAt: string
 }
 
+export type LocatedItineraryItem = ItineraryItem & {
+  location: string
+}
+
 export type ChecklistItem = {
   id: string
   title: string

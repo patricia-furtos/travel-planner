@@ -1,7 +1,8 @@
 "use client"
 import TripBudget from "@/components/trip-budget"
 import TripChecklist from "@/components/trip-checklist"
-import { useEffect, useState } from "react"
+import dynamic from "next/dynamic"
+import { useEffect, useMemo, useState } from "react"
 import type { FormEvent } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -15,9 +16,17 @@ import {
 import type {
   CreateItineraryItemInput,
   ItineraryItem,
+  LocatedItineraryItem,
   TripDetails,
 } from "@/lib/backend-api"
 import { createClient } from "@/lib/supabase"
+
+const ItineraryMap = dynamic(() => import("@/components/itinerary-map"), {
+  ssr: false,
+  loading: () => (
+    <div className="mb-5 h-80 animate-pulse rounded-2xl border border-slate-200 bg-slate-100" />
+  ),
+})
 
 const categories: Array<{ value: ItineraryItem["category"]; label: string }> = [
   { value: "FLIGHT", label: "Zbor" },
@@ -189,6 +198,12 @@ export default function TripDetailsPage({ tripId }: { tripId: string }) {
     return grouped
   }, {})
   const dates = Object.keys(itemsByDate).sort()
+  const locatedItems = useMemo(
+    () => items.filter(
+      (item): item is LocatedItineraryItem => Boolean(item.location?.trim()),
+    ),
+    [items],
+  )
 
   if (loading) {
     return (
@@ -322,6 +337,8 @@ export default function TripDetailsPage({ tripId }: { tripId: string }) {
               </button>
             </div>
 
+            {locatedItems.length > 0 && <ItineraryMap items={locatedItems} />}
+
             {dates.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
                 <p className="font-medium text-slate-700">Itinerariul este gol.</p>
@@ -358,7 +375,19 @@ export default function TripDetailsPage({ tripId }: { tripId: string }) {
                                 {categories.find((option) => option.value === item.category)?.label ?? item.category}
                               </span>
                             </div>
-                            {item.location && <p className="mt-1 text-sm text-slate-600">{item.location}</p>}
+                            {item.location?.trim() && (
+                              <p className="mt-1 text-sm text-slate-600">
+                                {item.location}
+                                <a
+                                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="ml-2 text-xs font-medium text-sky-700 hover:text-sky-900"
+                                >
+                                  Vezi pe hartă
+                                </a>
+                              </p>
+                            )}
                             {item.description && <p className="mt-2 whitespace-pre-wrap text-sm text-slate-500">{item.description}</p>}
                           </div>
                           <button
@@ -394,7 +423,7 @@ export default function TripDetailsPage({ tripId }: { tripId: string }) {
 
       {isAddFormOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/40 p-4"
+          className="fixed inset-0 z-[2000] flex items-center justify-center overflow-y-auto bg-slate-950/40 p-4"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget && !saving) setIsAddFormOpen(false)
           }}
